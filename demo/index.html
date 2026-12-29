@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><title>λM in binary: 19 bytes</title>
+<style>
+:root{--ink:#17181c;--mut:#7d7f88;--line:#e4e2dc;--hot:#e8501f;--cool:#5b6478;--bg:#fbfaf7}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg)}
+#s{position:relative;width:1080px;height:1080px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Pro Display",Inter,sans-serif}
+#s>*{position:absolute}
+h1{left:64px;top:50px;margin:0;font-size:62px;font-weight:700;letter-spacing:-1.5px;line-height:1}h1 b{color:var(--hot);font-weight:800}
+#acc{right:64px;top:46px;text-align:right;font-size:58px;font-weight:750;letter-spacing:-1.5px;line-height:1}
+#acc small{display:block;margin-top:10px;font-size:25px;font-weight:500;letter-spacing:0;color:var(--mut)}
+#box{left:64px;top:182px;width:312px;height:312px;border:2px solid var(--line);border-radius:14px;background:#fff;padding:2px}
+canvas{display:block;width:304px;height:304px;image-rendering:pixelated;border-radius:10px}
+#pen{width:22px;height:22px;margin:-11px;border-radius:50%;background:var(--hot);border:3px solid #fff;box-shadow:0 1px 6px #0005}
+.ar{top:318px;width:50px;height:40px;stroke:#9a9ca5;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#fx{left:472px;top:226px;display:grid;grid-template-columns:repeat(6,46px);gap:8px}#fx i{height:46px;border-radius:8px}
+#say{left:872px;top:182px;width:152px;height:312px;display:flex;align-items:center;justify-content:center;font-size:222px;font-weight:750;color:var(--hot);font-variant-numeric:tabular-nums;line-height:1}
+.cap{top:514px;font-size:28px;font-weight:650;text-align:center}
+#num{left:0;width:1080px;top:584px;text-align:center;font:italic 58px "STIX Two Text",Georgia,serif;white-space:nowrap}#num b{font-weight:400;color:var(--hot)}
+#enc{left:0;width:1080px;top:672px;text-align:center;font:500 18.5px "SF Mono",Menlo,monospace;color:var(--mut);white-space:nowrap}
+#hr{left:64px;right:64px;top:732px;height:2px;background:var(--line)}
+#cnt{left:0;width:1080px;top:758px;text-align:center;font-size:32px;font-weight:650}#cnt b{color:var(--hot);font-weight:750}#cnt span{color:var(--mut);font-weight:500}
+#bits{left:64px;top:820px;width:952px;display:grid;grid-template-columns:repeat(19,1fr);column-gap:10px}
+#bits div{display:grid;gap:4px;justify-items:stretch}#bits i{height:17px;border-radius:4px;border:2px solid #c9c8c4}#bits i.on{background:var(--ink);border-color:var(--ink)}
+#bits i.m{border-color:var(--hot)}#bits i.m.on{background:var(--hot)}
+#bits em{font:600 24px "SF Mono",Menlo,monospace;text-align:center;margin-top:7px;color:var(--ink)}
+</style>
+<div id="s"><h1><b>λM</b> in binary</h1><div id="acc">93.88%<small>on 10,000 MNIST test images</small></div>
+<div id="box"><canvas id="c" width="28" height="28"></canvas></div><div id="pen"></div>
+<svg class="ar" style="left:399px" viewBox="0 0 50 40"><path d="M4 20H46M31 5L46 20L31 35"/></svg><div id="fx"></div>
+<svg class="ar" style="left:811px" viewBox="0 0 50 40"><path d="M4 20H46M31 5L46 20L31 35"/></svg><div id="say"></div>
+<div class="cap" style="left:64px;width:312px">28 × 28 pixels</div><div class="cap" style="left:472px;width:316px">22 features</div><div class="cap" style="left:872px;width:152px">Prediction</div>
+<div id="num"></div><div id="enc"></div><div id="hr"></div>
+<div id="cnt"><b>19 bytes</b>, weights included <span>· 3 bits of code + 149 bits of weights</span></div><div id="bits"></div></div>
+<script src="data.js"></script><script>
+const $=q=>document.getElementById(q),HOLD=36,CYCLE=DRAW+HOLD,TOTAL=CYCLE*10;
+const top_=Math.max(...FRAMES.flatMap(f=>f.x.map(Math.abs)));
+for(let i=0;i<22;i++)$('fx').append(document.createElement('i'));
+for(let b=0;b<19;b++){const h=PROGRAM.slice(b*2,b*2+2),d=document.createElement('div');[...parseInt(h,16).toString(2).padStart(8,0)].forEach((v,k)=>{const i=document.createElement('i');i.className=(v=='1'?'on ':'')+(b==0&&k<3?'m':'');d.append(i)});const e=document.createElement('em');e.textContent=h.toUpperCase();d.append(e);$('bits').append(d)}
+const g=$('c').getContext('2d');
+function mix(v){const t=Math.min(1,Math.pow(Math.abs(v)/top_,.6)),c=v>0?[232,80,31]:[70,78,98];return `rgb(${c.map((q,i)=>Math.round([238,237,233][i]+(q-[238,237,233][i])*t))})`}
+// Frame 0 is a finished 9, so the clip loops cleanly.
+function render(n){n=(n+CYCLE*10-HOLD)%TOTAL;const d=Math.floor(n/CYCLE),f=FRAMES[d*DRAW+Math.min(n%CYCLE,DRAW-1)];
+ const im=g.createImageData(28,28);for(let i=0;i<784;i++){const v=255-parseInt(f.px.substr(i*2,2),16);im.data.set([v,v,v,255],i*4)}g.putImageData(im,0,0);
+ $('pen').style.display=f.pen?'':'none';if(f.pen){$('pen').style.left=68+f.pen[0]*304/28+'px';$('pen').style.top=186+f.pen[1]*304/28+'px'}
+ [...$('fx').children].forEach((e,i)=>e.style.background=f.ink?mix(f.x[i]):'#eeede9');
+ const s=f.says;$('say').textContent=f.ink?s:'';
+ $('num').innerHTML=f.ink?'λf.λx. <b>'+'f('.repeat(s)+'x'+')'.repeat(s)+'</b>':'';
+ $('enc').textContent=f.ink?'00 00 '+'010 110 '.repeat(s)+'10':''}
+window.TOTAL_=TOTAL;
+if(!location.hash){let t0=performance.now();(function go(t){render(Math.floor((t-t0)*.06)%TOTAL);requestAnimationFrame(go)})(t0)}
+</script>
